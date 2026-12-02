@@ -234,7 +234,7 @@ class EVSign():
 	# defines a heuristic used to get a set of sequences with good distance distribution from REFERENCE
 	# avoids use of 'redundant' sequences that have same/similar distance to reference
 	def seq_choosing_heuristic(self,aln,ref,idrfreq,D_RAT,D_TOT,L_FACT): ##try to get dis_tot, but don't use 'redundant' sequences
-		sp_dis = {}
+		sp_dis = [] ### (distance, name) pairs; a list, so sequences with equal distances do not overwrite each other
 		refs=aln.seq[ref].replace("-","") ### reference has to be checked before this is run...
 		for s in aln.names:
 			if (s == ref):
@@ -249,25 +249,25 @@ class EVSign():
 			dis = self.fastF81_aa_dis(aln.seq[s],aln.seq[ref],idrfreq)
 			if ((dis>=float(10)) or (dis<=float(0))):
 				continue #distance looks bad
-			sp_dis[dis]=s  ### include this sequence
+			sp_dis.append((dis,s))  ### include this sequence
 
 		totd=float(0)
 		seqlist = []
-		for d in sorted(list(sp_dis.keys())):
+		for d, cand in sorted(sp_dis, key=lambda x: x[0]): ### closest first; ties keep alignment order
 			if (len(seqlist)==0):
-				seqlist.append(sp_dis[d])
+				seqlist.append(cand)
 				totd=totd+d
 			elif (totd<D_TOT):
 				mindis=D_TOT
 				for s in seqlist:
 					###distance of this sequence to the previous ons added
-					dis = self.fastF81_aa_dis(aln.seq[s],aln.seq[sp_dis[d]],idrfreq)
+					dis = self.fastF81_aa_dis(aln.seq[s],aln.seq[cand],idrfreq)
 					if (dis<mindis):
 						mindis=dis
 
 				## include this sequence if it is D_RATIO further away from the reference than it is from any other sequence
 				if (D_RAT*mindis > d):
-					seqlist.append(sp_dis[d])
+					seqlist.append(cand)
 					totd=totd+d
 
 		return seqlist
