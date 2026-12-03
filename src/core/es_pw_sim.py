@@ -268,7 +268,7 @@ class EVSign():
 			cov, ins = self.ref_coverage(aln.seq[s],aln.seq[ref])
 			if (cov < self.min_ref_cov):
 				continue #covers too little of the reference: likely a truncated gene model
-			if (ins > self.max_ins_frac):
+			if (self.max_ins_frac >= 0) and (ins > self.max_ins_frac):
 				continue #too many residues inserted relative to the reference: likely an extra exon or mis-splicing
 			dis = self.fastF81_aa_dis(aln.seq[s],aln.seq[ref],idrfreq)
 			if ((dis>=float(10)) or (dis<=float(0))):
