@@ -22,3 +22,12 @@ L_MIN 30
 L_FACTOR  3
 D_RATIO 5.0
 D_TOTAL 30.0
+#Optional gene-model filters, both OFF by default (IDR alignments are gappy by nature):
+#MIN_REF_COV: drop orthologs with fewer than this fraction of reference IDR residues aligned (0 = off).
+#  Off: internal gaps are normal IDR indel evolution (which the null simulates); the filter removed
+#  mostly distant orthologs and hit short IDRs hardest (ES_DIAGNOSTICS/filter_sweep).
+#MAX_INS_FRAC: drop orthologs with more than this x reference length of residues inserted relative to it
+#  (negative = off). Off: it cannot tell extra-exon models from real lineage-specific insertions
+#  (e.g. the polyN/S/T tract shared by 15 fish orthologs in Q01826 IDR 698-763) or human-lineage deletions.
+MIN_REF_COV 0.0
+MAX_INS_FRAC -1
