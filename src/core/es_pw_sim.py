@@ -366,20 +366,27 @@ class EVSign():
 
 		return size+1,normfreq
 
+	# apply indel events to seq. pos_array[i] = number of events at position i of the starting sequence;
+	# sizes and types are assigned to events in position order. Events are applied right to left, so every
+	# position still refers to the starting sequence. A deletion that would run past the end slides left so
+	# that its full size is removed (otherwise deletions near the end were cut short while insertions always
+	# added their full size, and simulated sequences grew longer than the reference).
 	def introduce_indels(self,seq,pos_array,size_array,type_array):
+		events=[]
 		cnt1=-1
 		for i in range(len(pos_array)):
-			if pos_array[i]>0:
-				for j in range(0,pos_array[i]):
-					cnt1+=1
-					size_indx=cnt1
-					isize=size_array[size_indx]
-					itype=type_array[size_indx]
-					if itype=='ins':
-						iseq=self.indel_seq(self.aa_freq,isize) # sequence of an indel to insert
-						seq=seq[:i]+iseq+seq[i:] # insert the indel at random position in the sequence
-					else:
-						seq=seq[:i]+seq[i+isize:] # delete an indel starting at random position in the sequence
+			for j in range(0,pos_array[i]):
+				cnt1+=1
+				events.append((i,size_array[cnt1],type_array[cnt1]))
+		for i, isize, itype in reversed(events):
+			if itype=='ins':
+				iseq=self.indel_seq(self.aa_freq,isize) # sequence of an indel to insert
+				seq=seq[:i]+iseq+seq[i:] # insert the indel before position i
+			else:
+				if isize>=len(seq):
+					continue # never delete the whole sequence
+				start=min(i,len(seq)-isize) # slide left so the whole deletion fits
+				seq=seq[:start]+seq[start+isize:]
 		return seq
 
 	# d - distance between ref seq and a homologous sequence
@@ -387,7 +394,12 @@ class EVSign():
 		indels_pos=self.indel_poisson(d,start_seq) # positions of indels determined using poisson process
 		samples=int(np.sum(indels_pos))
 		indels_type=['ins','del']
-		isizes=np.random.choice(np.arange(1,max_indel),samples,p=size_prob)
+		# insertions and deletions draw sizes from the same distribution, capped at a third of the
+		# sequence length (the input distribution goes up to 1000 residues)
+		cap=max(1,min(max_indel-1,len(start_seq)//3))
+		cap_prob=np.array(size_prob[:cap],dtype=float)
+		cap_prob=cap_prob/cap_prob.sum()
+		isizes=np.random.choice(np.arange(1,cap+1),samples,p=cap_prob)
 		itypes=np.random.choice(indels_type,samples) #choose deletion or insertion with equal probability
 
 		mod_seq=self.introduce_indels(start_seq,indels_pos,isizes,itypes) # modified sequence with indels introduced
