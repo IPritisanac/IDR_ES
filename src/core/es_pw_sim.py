@@ -734,6 +734,14 @@ class EVSign():
 			for f in self.aafeats_names + list(self.repeats.keys()) + list(self.motifs.keys()) + self.seqfeats_names:
 				# FOR MEAN Z-scores
 				simsd=np.nanstd(sm[f])
+				if (f in self.motifs.keys()):
+					# motif values are match counts averaged over the n orthologs, so the observed mean can only
+					# move in steps of 1/n. A motif absent from the reference (e.g. a homorepeat) practically never
+					# arises in the simulations, so the null SD was far below that step and a single ortholog
+					# carrying the motif gave Z in the hundreds. Floor the SD at that resolution.
+					motif_res=float(1)/float(len(obs[mfa][f]))
+					if (not simsd > motif_res):
+						simsd=motif_res
 				if ((simsd=="") or (not simsd > self.min_sd)):
 					simsd=self.min_sd
 					mz = (np.nanmean(obs[mfa][f]) - np.nanmean(sm[f]))/simsd
@@ -745,7 +753,7 @@ class EVSign():
 							Z[mfa][f+" varZ"]=Zscore_var
 							continue
 						else:
-							pass
+							Z[mfa][f+" meanZ"]=mz # no limit case applies: keep the computed Z (was left unset -> KeyError when writing output)
 					else:
 						Z[mfa][f+" meanZ"]=mz
 				else:
