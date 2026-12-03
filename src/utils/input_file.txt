@@ -22,3 +22,7 @@ L_MIN 30
 L_FACTOR  3
 D_RATIO 5.0
 D_TOTAL 30.0
+#gene-model quality: drop orthologs covering <MIN_REF_COV of the reference IDR,
+#or with more than MAX_INS_FRAC x reference length of residues inserted relative to it
+MIN_REF_COV 0.8
+MAX_INS_FRAC 0.2

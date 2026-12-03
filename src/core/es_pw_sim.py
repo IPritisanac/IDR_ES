@@ -113,6 +113,8 @@ class EVSign():
 		self.len_factor=PV.len_factor
 		self.dist_ratio=PV.dist_ratio
 		self.dist_tot=PV.dist_tot
+		self.min_ref_cov=PV.min_ref_cov
+		self.max_ins_frac=PV.max_ins_frac
 
 	def get_features(self,):
 		SF=SequenceFeatures()
@@ -231,6 +233,23 @@ class EVSign():
 			frac = float(ndiff)/float(nid+ndiff)
 			return -math.log(float(1) - frac*beta)/beta
 
+	# fraction of reference residues aligned to a residue in s, and number of s residues aligned to
+	# reference gaps divided by reference length (both from the alignment columns)
+	def ref_coverage(self,s,ref):
+		nref=0
+		ncov=0
+		nins=0
+		for a, r in zip(s,ref):
+			if (r != '-'):
+				nref+=1
+				if (a != '-'):
+					ncov+=1
+			elif (a != '-'):
+				nins+=1
+		if (nref == 0):
+			return float(0), float(0)
+		return float(ncov)/float(nref), float(nins)/float(nref)
+
 	# defines a heuristic used to get a set of sequences with good distance distribution from REFERENCE
 	# avoids use of 'redundant' sequences that have same/similar distance to reference
 	def seq_choosing_heuristic(self,aln,ref,idrfreq,D_RAT,D_TOT,L_FACT): ##try to get dis_tot, but don't use 'redundant' sequences
@@ -246,6 +265,11 @@ class EVSign():
 				continue #this sequence is too short
 			if ( float(len(ugseq)) > float(L_FACT*len(refs)) ):
 				continue #this sequence is too long
+			cov, ins = self.ref_coverage(aln.seq[s],aln.seq[ref])
+			if (cov < self.min_ref_cov):
+				continue #covers too little of the reference: likely a truncated gene model
+			if (ins > self.max_ins_frac):
+				continue #too many residues inserted relative to the reference: likely an extra exon or mis-splicing
 			dis = self.fastF81_aa_dis(aln.seq[s],aln.seq[ref],idrfreq)
 			if ((dis>=float(10)) or (dis<=float(0))):
 				continue #distance looks bad
