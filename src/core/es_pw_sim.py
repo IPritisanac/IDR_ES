@@ -745,7 +745,7 @@ class EVSign():
 							Z[mfa][f+" varZ"]=Zscore_var
 							continue
 						else:
-							pass
+							Z[mfa][f+" meanZ"]=mz # no limit case applies: keep the computed Z (was left unset -> KeyError when writing output)
 					else:
 						Z[mfa][f+" meanZ"]=mz
 				else:
