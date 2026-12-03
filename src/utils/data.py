@@ -32,7 +32,7 @@ class ParseInput(Parser):
         self.add('L_FACTOR','len_factor','int',3)
         self.add('D_RATIO','dist_ratio','float',5.0)
         self.add('D_TOTAL','dist_tot','float',30.0)
-        self.add('MIN_REF_COV','min_ref_cov','float',0.8) # min fraction of reference residues an ortholog must have aligned (drops truncated gene models)
+        self.add('MIN_REF_COV','min_ref_cov','float',0.0) # optional: min fraction of reference residues an ortholog must have aligned (truncated gene models); 0 = off (see input_file.txt)
         self.add('MAX_INS_FRAC','max_ins_frac','float',-1.0) # max ortholog residues aligned to reference gaps, as a fraction of reference length; negative = off (see input_file.txt)
 
     def check_variables(self):
